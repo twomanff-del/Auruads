@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuruAds Viewer</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://auruads.com/cdn/ads.js?app_uid=3072"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 400px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #ff9a00, #ff5e00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 40px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        p {
+            font-size: 16px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #ff9a00, #ff5e00);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 94, 0, 0.4);
+            width: 100%;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 94, 0, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            100% { left: 100%; }
+        }
+        
+        .reward-message {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .reward-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+            animation: bounce 0.5s;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 14px;
+            opacity: 0.8;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .ad-info {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .loader {
+            display: none;
+            width: 40px;
+            height: 40px;
+            margin: 20px auto;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ff9a00;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff9a00, #ff5e00);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+        
+        .ad-countdown {
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .achievements {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        
+        .achievement {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            width: 70px;
+            font-size: 12px;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+        
+        .achievement.active {
+            opacity: 1;
+            background: rgba(255, 154, 0, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .achievement-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            z-index: 1000;
+            display: none;
+            animation: fadeInOut 3s;
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; top: 0; }
+            10% { opacity: 1; top: 20px; }
+            90% { opacity: 1; top: 20px; }
+            100% { opacity: 0; top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification"></div>
+    
+    <div class="container">
+        <div class="logo">A</div>
+        <h1>AuruAds Viewer</h1>
+        <p>Auruads Bot Devlope By Maruf</p>
+        
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="ad-countdown" id="adCountdown">Ad will start in <span id="countdown">3</span> seconds</div>
+        
+        <button class="btn" id="watchAdBtn">Watch Ad & Earn 5 Coins</button>
+        
+        <div class="loader" id="loader"></div>
+        
+        <div class="reward-message" id="rewardMessage">
+            <div class="reward-icon">🎉</div>
+            <h3>Reward Granted!</h3>
+            <p>Thank you for watching the ad. You've earned <strong>5 coins</strong>!</p>
+            <p>Total coins: <strong id="totalCoins">0</strong></p>
+        </div>
+        
+        <div class="achievements">
+            <div class="achievement" id="achievement1">
+                <div class="achievement-icon">👀</div>
+                <div>First Ad</div>
+            </div>
+            <div class="achievement" id="achievement5">
+                <div class="achievement-icon">🔥</div>
+                <div>5 Ads</div>
+            </div>
+            <div class="achievement" id="achievement10">
+                <div class="achievement-icon">🏆</div>
+                <div>10 Ads</div>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div>Ads Watched: <span id="adsCount">0</span></div>
+            <div>Coins Earned: <span id="coinsCount">0</span></div>
+        </div>
+        
+        <div class="ad-info">
+            <p>Each ad you watch supports our app and earns you rewards. Watch more ads to unlock achievements!</p>
+        </div>
+    </div>
+    
+    <div class="footer">
+        AuruAds Mini App • Powered by MARUF
+    </div>
+
+    <script>
+        // Initialize Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Expand the app to full screen
+        tg.enableClosingConfirmation(); // Ask for confirmation before closing
+        
+        // Initialize app state
+        let adsWatched = 0;
+        let coinsEarned = 0;
+        
+        // DOM elements
+        const watchAdBtn = document.getElementById('watchAdBtn');
+        const loader = document.getElementById('loader');
+        const rewardMessage = document.getElementById('rewardMessage');
+        const adsCount = document.getElementById('adsCount');
+        const coinsCount = document.getElementById('coinsCount');
+        const totalCoins = document.getElementById('totalCoins');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const adCountdown = document.getElementById('adCountdown');
+        const countdownElement = document.getElementById('countdown');
+        const notification = document.getElementById('notification');
+        
+        // Achievement elements
+        const achievement1 = document.getElementById('achievement1');
+        const achievement5 = document.getElementById('achievement5');
+        const achievement10 = document.getElementById('achievement10');
+        
+        // Update stats display
+        function updateStats() {
+            adsCount.textContent = adsWatched;
+            coinsCount.textContent = coinsEarned;
+            totalCoins.textContent = coinsEarned;
+            
+            // Update achievements
+            achievement1.classList.toggle('active', adsWatched >= 1);
+            achievement5.classList.toggle('active', adsWatched >= 5);
+            achievement10.classList.toggle('active', adsWatched >= 10);
+            
+            // Show achievement notifications
+            if (adsWatched === 1) {
+                showNotification('Achievement Unlocked: First Ad Watcher!');
+            } else if (adsWatched === 5) {
+                showNotification('Achievement Unlocked: Ad Enthusiast!');
+            } else if (adsWatched === 10) {
+                showNotification('Achievement Unlocked: Ad Master!');
+            }
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Countdown before showing ad
+        function startCountdown() {
+            let countdown = 3;
+            adCountdown.style.display = 'block';
+            countdownElement.textContent = countdown;
+            
+            const countdownInterval = setInterval(() => {
+                countdown--;
+                countdownElement.textContent = countdown;
+                
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    adCountdown.style.display = 'none';
+                    showAd();
+                }
+            }, 1000);
+        }
+        
+        // Show progress bar
+        function showProgressBar() {
+            progressContainer.style.display = 'block';
+            let progress = 0;
+            
+            const progressInterval = setInterval(() => {
+                progress += 1;
+                progressBar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    progressContainer.style.display = 'none';
+                }
+            }, 50);
+        }
+        
+        // Watch ad function
+        function showAd() {
+            // Show loading state
+            watchAdBtn.disabled = true;
+            watchAdBtn.classList.add('btn-loading');
+            loader.style.display = 'block';
+            rewardMessage.style.display = 'none';
+            
+            // Show progress bar
+            showProgressBar();
+            
+            // Call AuruAds
+            window.showAuruads()
+                .then(() => {
+                    // ✅ Grant user reward
+                    adsWatched++;
+                    coinsEarned += 5;
+                    updateStats();
+                    
+                    // Show success message
+                    loader.style.display = 'none';
+                    watchAdBtn.classList.remove('btn-loading');
+                    rewardMessage.style.display = 'block';
+                    
+                    // Re-enable button after a delay
+                    setTimeout(() => {
+                        watchAdBtn.disabled = false;
+                        rewardMessage.style.display = 'none';
+                    }, 3000);
+                    
+                    // Send data to Telegram bot (if needed)
+                    tg.sendData(JSON.stringify({
+                        action: 'ad_watched',
+                        adsCount: adsWatched,
+                        coinsEarned: coinsEarned
+                    }));
+                })
+                .catch(e => {
+                    // ❌ Handle errors
+                    loader.style.display = 'none';
+                    watchAdBtn.classList.remove('btn-loading');
+                    progressContainer.style.display = 'none';
+                    showNotification('Error loading ad. Please try again.');
+                    watchAdBtn.disabled = false;
+                });
+        }
+        
+        // Add event listener to button
+        watchAdBtn.addEventListener('click', startCountdown);
+        
+        // Initialize stats
+        updateStats();
+        
+        // If we have previous data from Telegram, load it
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            // You could load user data here if stored on your backend
+            console.log('User ID:', tg.initDataUnsafe.user.id);
+        }
+    </script>
+</body>
+</html>
